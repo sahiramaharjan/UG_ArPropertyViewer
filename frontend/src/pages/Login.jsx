@@ -1,9 +1,8 @@
 import { useState, useEffect } from 'react';
-import { useNavigate,useLocation, Link } from 'react-router-dom';
+import { useLocation, Link } from 'react-router-dom';
 import { authAPI } from '../services/api';
 
 function Login() {
-  const navigate = useNavigate();
   const location = useLocation();
   const [formData, setFormData] = useState({
     email: '',
@@ -37,24 +36,26 @@ function Login() {
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError('');
-    setLoading(true);
+  e.preventDefault();
+  setError('');
+  setLoading(true);
 
-    try {
-      const response = await authAPI.login(formData);
-      localStorage.setItem('token', response.data.token);
-
-      //Store user info if needed
-      localStorage.setItem('user', JSON.stringify(response.data.user));
-      navigate('/');
-    } catch (err) {
-      setError(err.response?.data?.message || 'Login failed. Please try again.');
-    } finally {
-      setLoading(false);
+  try {
+    const response = await authAPI.login(formData);
+    localStorage.setItem('token', response.data.token);
+    localStorage.setItem('user', JSON.stringify(response.data.user));
+    
+    // Check if user is admin and redirect accordingly
+    if (response.data.user.role === 'admin') {
+      window.location.href = '/admin';
+    } else {
+      window.location.href = '/home';
     }
-  };
-
+  } catch (err) {
+    setError(err.response?.data?.message || 'Login failed. Please try again.');
+    setLoading(false);
+  }
+};
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-blue-50 px-4 py-8">
       <div className="w-full max-w-md">
